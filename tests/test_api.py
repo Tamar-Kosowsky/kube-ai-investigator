@@ -53,11 +53,18 @@ def test_http_auth_and_websocket_approval_flow(settings, monkeypatch):
 def test_websocket_timeout_returns_bounded_failure(settings, monkeypatch):
     import asyncio
 
+    timeout = asyncio.timeout
+
+    def short_timeout(_duration):
+        return timeout(0.01)
+
+    monkeypatch.setattr("kube_agent.execution.asyncio.timeout", short_timeout)
+
     async def slow_investigator(*args, **kwargs):
         await asyncio.sleep(1)
 
     monkeypatch.setattr("kube_agent.workflow.investigate", slow_investigator)
-    settings.investigation_timeout = 0.01
+    settings.investigation_timeout = 5
     settings.runbook_dir.mkdir()
     app = create_app(
         settings,
