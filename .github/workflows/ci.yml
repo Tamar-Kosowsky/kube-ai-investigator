@@ -1,0 +1,55 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests-and-cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.26'
+          python-version: '3.12'
+      - run: uv sync --frozen --extra dev
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+      - run: uv run kube-agent-eval --validate
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: kube-agent-personal
+          node_image: kindest/node:v1.34.0
+      - name: Build containers and isolate credentials
+        run: |
+          cp .env.example .env
+          mkdir -m 700 .credentials
+          kind get kubeconfig --internal --name kube-agent-personal > .credentials/admin.yaml
+          kind get kubeconfig --name kube-agent-personal > .credentials/admin-host.yaml
+          docker compose build agent setup
+          docker build -t kube-agent-demo:local demo
+          kind load docker-image kube-agent-demo:local --name kube-agent-personal
+          docker compose run --rm setup bootstrap
+          docker compose run --rm setup rbac
+      - name: Export actual workflow graph without model calls
+        run: |
+          mkdir -p data/graph
+          docker compose run --rm --no-deps --user "$(id -u):$(id -g)" -v "$PWD/data/graph:/exports" cli graph --format all --output /exports
+      - name: Verify real Kubernetes scenarios and fixed executor
+        run: |
+          for scenario in readiness missing-config service-selector healthy; do
+            docker compose run --rm setup scenario "$scenario"
+          done
+          docker compose run --rm setup scenario readiness
+          uv run python deploy/cluster_smoke.py
+      - name: Start packaged API and check readiness
+        run: |
+          docker compose up -d --wait agent
+          docker compose run --rm cli doctor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-evidence
+          path: |
+            data/cluster-smoke.json
+            data/graph/

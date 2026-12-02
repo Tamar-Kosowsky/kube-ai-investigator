@@ -1,0 +1,8 @@
+[
+  {"query":"Readiness probe returns HTTP 404, what should I inspect?","relevant":"probes"},
+  {"query":"Pod says CreateContainerConfigError and a ConfigMap is absent","relevant":"configuration"},
+  {"query":"Service has no endpoints and pod labels look different","relevant":"service-selectors"},
+  {"query":"Container repeatedly exits, need previous logs and exit code","relevant":"crashloops"},
+  {"query":"targetPort does not match the application listener","relevant":"ports"},
+  {"query":"Which checks allow a no fault found conclusion?","relevant":"healthy"}
+]

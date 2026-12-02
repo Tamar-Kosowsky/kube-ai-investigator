@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ARG TARGETARCH
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /usr/local/bin/kubectl https://dl.k8s.io/release/v1.34.0/bin/linux/${TARGETARCH}/kubectl \
+ && curl -fsSLo /tmp/kubectl.sha256 https://dl.k8s.io/release/v1.34.0/bin/linux/${TARGETARCH}/kubectl.sha256 \
+ && echo "$(cat /tmp/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c - \
+ && chmod +x /usr/local/bin/kubectl
+COPY deploy/setup.py /setup.py
+ENTRYPOINT ["python", "/setup.py"]

@@ -1,0 +1,51 @@
+services:
+  agent:
+    build: .
+    image: kube-ai-investigator:local
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    depends_on: [qdrant]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - agent-data:/data
+      - ./.credentials/reader.yaml:/credentials/reader.yaml:ro
+      - ./.credentials/writer.yaml:/credentials/writer.yaml:ro
+    networks: [kind, default]
+    init: true
+    restart: unless-stopped
+  cli:
+    image: kube-ai-investigator:local
+    env_file: .env
+    environment:
+      AGENT_URL: http://agent:8000
+      QDRANT_URL: http://qdrant:6333
+      TRACE_SCENARIO: ${TRACE_SCENARIO:-interactive}
+    entrypoint: ["kube-agent"]
+    command: ["chat"]
+    stdin_open: true
+    tty: true
+    profiles: ["tools"]
+    depends_on:
+      agent:
+        condition: service_healthy
+  setup:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.setup
+    volumes:
+      - ./.credentials:/credentials
+    networks: [kind]
+    profiles: ["tools"]
+  qdrant:
+    image: qdrant/qdrant:v1.16.3
+    volumes: ["qdrant-data:/qdrant/storage"]
+    networks: [default]
+    restart: unless-stopped
+networks:
+  kind:
+    external: true
+    name: kind
+volumes:
+  agent-data:
+  qdrant-data:

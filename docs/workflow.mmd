@@ -1,0 +1,46 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	resolve_target(resolve_target)
+	clarification_gate(clarification_gate)
+	lookup_incident_hint(lookup_incident_hint)
+	supervisor_plan(supervisor_plan)
+	workload_investigator(workload_investigator)
+	network_investigator(network_investigator)
+	manager_review(manager_review)
+	validate_diagnosis(validate_diagnosis)
+	prepare_remediation(prepare_remediation)
+	approval_gate(approval_gate)
+	apply_readiness_fix(apply_readiness_fix)
+	verify_recovery(verify_recovery)
+	finalize(finalize)
+	enqueue_incident_summary(enqueue_incident_summary)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> resolve_target;
+	apply_readiness_fix --> verify_recovery;
+	approval_gate -.-> apply_readiness_fix;
+	approval_gate -.-> finalize;
+	clarification_gate --> resolve_target;
+	enqueue_incident_summary --> finalize;
+	lookup_incident_hint --> supervisor_plan;
+	manager_review -.-> supervisor_plan;
+	manager_review -.-> validate_diagnosis;
+	network_investigator --> manager_review;
+	prepare_remediation -.-> approval_gate;
+	prepare_remediation -.-> finalize;
+	resolve_target -.-> clarification_gate;
+	resolve_target -.-> lookup_incident_hint;
+	supervisor_plan -.-> network_investigator;
+	supervisor_plan -.-> workload_investigator;
+	validate_diagnosis -.-> manager_review;
+	validate_diagnosis -.-> prepare_remediation;
+	verify_recovery --> enqueue_incident_summary;
+	workload_investigator --> manager_review;
+	finalize --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

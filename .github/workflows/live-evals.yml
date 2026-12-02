@@ -1,0 +1,53 @@
+name: Live model evaluations
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: personal-evaluation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+          version: '0.9.26'
+      - run: uv sync --frozen --extra dev
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: kube-agent-personal
+          node_image: kindest/node:v1.34.0
+      - name: Configure personal credentials
+        env:
+          PERSONAL_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          uv run python - <<'PY'
+          import os, secrets
+          from pathlib import Path
+          key = os.environ['PERSONAL_OPENAI_API_KEY']
+          if not key:
+              raise SystemExit('Configure the personal evaluation API key')
+          text = Path('.env.example').read_text().replace('replace-with-a-personal-token', secrets.token_urlsafe(24))
+          Path('.env').write_text(text.replace('OPENAI_API_KEY=', 'OPENAI_API_KEY=' + key, 1))
+          PY
+          mkdir -m 700 .credentials
+          kind get kubeconfig --internal --name kube-agent-personal > .credentials/admin.yaml
+          docker compose build agent setup
+          docker build -t kube-agent-demo:local demo
+          kind load docker-image kube-agent-demo:local --name kube-agent-personal
+          docker compose run --rm setup bootstrap
+          docker compose up -d --wait agent
+      - name: Evaluate all scenarios
+        run: |
+          mkdir -p data
+          for scenario in readiness missing-config service-selector healthy; do
+            docker compose run --rm setup scenario "$scenario"
+            docker compose run --rm --user "$(id -u):$(id -g)" -v "$PWD/data:/reports" --entrypoint kube-agent-eval cli --live --scenario "$scenario" --output "/reports/$scenario.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-model-results
+          path: data/*.json

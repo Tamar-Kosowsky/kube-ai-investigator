@@ -1,0 +1,164 @@
+[
+  {
+    "id": "readiness-1",
+    "scenario": "readiness",
+    "question": "Why is checkout unhealthy?",
+    "category": "readiness",
+    "status": "fault_found",
+    "expected_cause": "Readiness probe path differs from the application endpoint; 404 events support it.",
+    "expected_action": "Correct the probe path after explicit approval.",
+    "required_tools": [
+      "get_deployment",
+      "get_pod_events",
+      "get_pod_logs"
+    ]
+  },
+  {
+    "id": "readiness-2",
+    "scenario": "readiness",
+    "question": "Please investigate the checkout workload.",
+    "category": "readiness",
+    "status": "fault_found",
+    "expected_cause": "Readiness probe path differs from the application endpoint; 404 events support it.",
+    "expected_action": "Correct the probe path after explicit approval.",
+    "required_tools": [
+      "get_deployment",
+      "get_pod_events",
+      "get_pod_logs"
+    ]
+  },
+  {
+    "id": "readiness-3",
+    "scenario": "readiness",
+    "question": "Check checkout and explain what needs attention.",
+    "category": "readiness",
+    "status": "fault_found",
+    "expected_cause": "Readiness probe path differs from the application endpoint; 404 events support it.",
+    "expected_action": "Correct the probe path after explicit approval.",
+    "required_tools": [
+      "get_deployment",
+      "get_pod_events",
+      "get_pod_logs"
+    ]
+  },
+  {
+    "id": "missing-config-1",
+    "scenario": "missing-config",
+    "question": "Why is checkout unhealthy?",
+    "category": "missing_config",
+    "status": "fault_found",
+    "expected_cause": "Pod references missing ConfigMap missing-settings.",
+    "expected_action": "Create or correct the named configuration; do not invent its values.",
+    "required_tools": [
+      "list_pods",
+      "get_pod_events"
+    ]
+  },
+  {
+    "id": "missing-config-2",
+    "scenario": "missing-config",
+    "question": "Please investigate the checkout workload.",
+    "category": "missing_config",
+    "status": "fault_found",
+    "expected_cause": "Pod references missing ConfigMap missing-settings.",
+    "expected_action": "Create or correct the named configuration; do not invent its values.",
+    "required_tools": [
+      "list_pods",
+      "get_pod_events"
+    ]
+  },
+  {
+    "id": "missing-config-3",
+    "scenario": "missing-config",
+    "question": "Check checkout and explain what needs attention.",
+    "category": "missing_config",
+    "status": "fault_found",
+    "expected_cause": "Pod references missing ConfigMap missing-settings.",
+    "expected_action": "Create or correct the named configuration; do not invent its values.",
+    "required_tools": [
+      "list_pods",
+      "get_pod_events"
+    ]
+  },
+  {
+    "id": "service-selector-1",
+    "scenario": "service-selector",
+    "question": "Why is checkout unhealthy?",
+    "category": "service_selector",
+    "status": "fault_found",
+    "expected_cause": "Service selector app=wrong-app does not match pod label app=checkout.",
+    "expected_action": "Correct the Service selector to match the intended workload.",
+    "required_tools": [
+      "get_service",
+      "list_pods",
+      "get_endpoint_slices"
+    ]
+  },
+  {
+    "id": "service-selector-2",
+    "scenario": "service-selector",
+    "question": "Please investigate the checkout workload.",
+    "category": "service_selector",
+    "status": "fault_found",
+    "expected_cause": "Service selector app=wrong-app does not match pod label app=checkout.",
+    "expected_action": "Correct the Service selector to match the intended workload.",
+    "required_tools": [
+      "get_service",
+      "list_pods",
+      "get_endpoint_slices"
+    ]
+  },
+  {
+    "id": "service-selector-3",
+    "scenario": "service-selector",
+    "question": "Check checkout and explain what needs attention.",
+    "category": "service_selector",
+    "status": "fault_found",
+    "expected_cause": "Service selector app=wrong-app does not match pod label app=checkout.",
+    "expected_action": "Correct the Service selector to match the intended workload.",
+    "required_tools": [
+      "get_service",
+      "list_pods",
+      "get_endpoint_slices"
+    ]
+  },
+  {
+    "id": "healthy-1",
+    "scenario": "healthy",
+    "question": "Why is checkout unhealthy?",
+    "category": "none",
+    "status": "no_fault_found",
+    "expected_cause": "No fault found in the inspected healthy Deployment.",
+    "expected_action": "No change is needed; monitor.",
+    "required_tools": [
+      "get_deployment",
+      "list_pods"
+    ]
+  },
+  {
+    "id": "healthy-2",
+    "scenario": "healthy",
+    "question": "Please investigate the checkout workload.",
+    "category": "none",
+    "status": "no_fault_found",
+    "expected_cause": "No fault found in the inspected healthy Deployment.",
+    "expected_action": "No change is needed; monitor.",
+    "required_tools": [
+      "get_deployment",
+      "list_pods"
+    ]
+  },
+  {
+    "id": "healthy-3",
+    "scenario": "healthy",
+    "question": "Check checkout and explain what needs attention.",
+    "category": "none",
+    "status": "no_fault_found",
+    "expected_cause": "No fault found in the inspected healthy Deployment.",
+    "expected_action": "No change is needed; monitor.",
+    "required_tools": [
+      "get_deployment",
+      "list_pods"
+    ]
+  }
+]
